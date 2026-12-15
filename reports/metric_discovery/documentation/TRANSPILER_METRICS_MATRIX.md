@@ -15,6 +15,7 @@ This document tracks which circuit metrics are directly exposed by each transpil
 | Derived | Metric is calculated from circuit data or other available metrics. |
 | Not verified | No supporting API or implementation has been verified. |
 | Not supported | The transpiler does not support the metric in the inspected workflow. |
+| Harness-measured | Metric measured externally by the benchmarking framework or experiment harness. |
 
 ## 2. Transpiler Inventory
 
@@ -28,7 +29,7 @@ This document tracks which circuit metrics are directly exposed by each transpil
 | 6 | PyZX | Completed |
 | 7 | QASMTrans | Completed |
 | 8 | qBraid | Completed (OpenQASM 2/3 and PyQASM path validated) |
-| 9 | Qiskit |Completed |
+| 9 | Qiskit  | In progress (core circuit and scheduling metrics validated) |
 | 10 | Qiskit-ZX | Completed (source inspection and runtime validation) |
 | 11 | QMAP | Completed (API inspection and runtime validation) |
 | 12 | Quartz | Completed (source inspection and runtime validation) |
@@ -42,21 +43,29 @@ This document tracks which circuit metrics are directly exposed by each transpil
 The following matrix records findings from source-code inspection, API discovery, and runtime tests for completed transpilers. Other transpiler columns remain pending.
 
 
-| Metric | QuTub | blind | BQSKit | Cirq | Classiq | PyZX | QASMTrans | qBraid | Qiskit | Qiskit-ZX | QMAP | Quartz | staq | TKET | Tweedledum |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Qubit count | Native API | Native API | Native API | Native API | Native API | Native API | Native API* | Native API | Not verified | Not verified | Native API | Native API (PyDAG only) | Native API | Native API | Native API |
-| Classical bit count | Native API | Native API | Not supported (inspected QASM2 import path) | Not supported (no classical-bit register API) | Not verified | Native API | Derived* | Native API | Not verified | Not verified | Not verified | Not supported | Native API | Native API | Native API |
-| Total operation count | Derived | External (reconstructed Qiskit circuit) | Native API | Derived | Derived | Native API | Native API* | Derived | Not verified | Not verified | Native API | Native API | Derived | Native API | Native API (instruction count) |
-| 1-qubit gate count | Native API | External (reconstructed Qiskit circuit) | Derived | Derived | Derived | Derived | Derived* | Derived | Not verified | Not verified | Native API | Derived | Derived | Native API | Derived |
-| 2-qubit gate count | Native API | External (reconstructed Qiskit circuit) | Derived | Derived | Derived | Native API | Derived* | Derived | Not verified | Not verified | Native API (CNOT count) | Derived | Derived | Native API | Derived |
-| Gate count by type | Native API | External (reconstructed Qiskit circuit) | Derived | Derived | Native API | Native API | Derived* | Derived | Not verified | Not verified | External (returned Qiskit circuit) | Derived | Native API | Native API | Derived |
-| Circuit depth | Not verified (ordinary depth) | External (reconstructed Qiskit circuit) | Native API | Native API | Native API | Native API | External | Native API | Not verified | Not verified | Derived (returned Qiskit circuit) | Native API | Native API | Native API (excludes barriers) | Native API |
-| Measurement count | Native estimate | Not verified | Not supported (inspected QASM2 import path) | Derived | Not verified | Native API | Not supported (tested Python path) | Derived | Not verified | Not verified | External (returned Qiskit circuit) | Not supported | Native API | Native API | Derived |
-| SWAP count | Native API (routing/restoration API) | Not verified | Derived | Derived | Not verified | Derived | Native API* (routing count) / External (final output) | Derived | Not verified | Not verified | Native API | Derived | Native API | Native API | Derived |
-| T-count | Native estimate | Not verified | Derived | Derived | Not verified | Native API | Derived* | Derived | Not verified | Not verified | Not verified | Native API | Native API | Native API | Derived |
-| T-depth | Native estimate | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified | Derived | Not verified | Native API | Derived (ASAP/ALAP layers) |
-| Clifford count | Native estimate | Not verified | Derived | Derived | Not verified | Native API (restricted classification) | Not verified | Not verified | Not verified | Not verified | Not verified | Derived (restricted fixed-gate subset) | Derived (restricted classification) | Native API (conservative operation-level classification) | Derived (restricted fixed-gate subset) |
+| **Metric** | **QuTub** | **blind** | **BQSKit** | **Cirq** | **Classiq** | **PyZX** | **QASMTrans** | **qBraid** | **Qiskit** | **Qiskit-ZX** | **QMAP** | **Quartz** | **staq** | **TKET** | **Tweedledum** |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Qubit count | Native API | Native API | Native API | Native API | Native API | Native API | Native API* | Native API | Native API | Derived (Qiskit output) | Native API | Native API (PyDAG only) | Native API | Native API | Native API |
+| Classical bit count | Native API | Native API | Not supported (inspected QASM2 import path) | Not supported (no classical-bit register API) | Not verified | Native API | Derived* | Native API | Native API | Derived (Qiskit output) | Not verified | Not supported | Native API | Native API | Native API |
+| Total operation count | Derived | External (reconstructed Qiskit circuit) | Native API | Derived | Derived | Native API | Native API* | Derived | Native API | Derived (Qiskit output) | Native API | Native API | Derived | Native API | Native API (instruction count) |
+| 1-qubit gate count | Native API | External (reconstructed Qiskit circuit) | Derived | Derived | Derived | Derived | Derived* | Derived | Derived | Derived (Qiskit output) | Native API | Derived | Derived | Native API | Derived |
+| 2-qubit gate count | Native API | External (reconstructed Qiskit circuit) | Derived | Derived | Derived | Native API | Derived* | Derived | Derived | Derived (Qiskit output) | Native API (CNOT count) | Derived | Derived | Native API | Derived |
+| Gate count by type | Native API | External (reconstructed Qiskit circuit) | Derived | Derived | Native API | Native API | Derived* | Derived | Native API | Derived (Qiskit output) | External (returned Qiskit circuit) | Derived | Native API | Native API | Derived |
+| Circuit depth | Not verified (ordinary depth) | External (reconstructed Qiskit circuit) | Native API | Native API | Native API | Native API | External | Native API | Native API | Derived (Qiskit output) | Derived (returned Qiskit circuit) | Native API | Native API | Native API (excludes barriers) | Native API |
+| Measurement count | Native estimate | Not verified | Not supported (inspected QASM2 import path) | Derived | Not verified | Native API | Not supported (tested Python path) | Derived | Derived | Derived (Qiskit output) | External (returned Qiskit circuit) | Not supported | Native API | Native API | Derived |
+| SWAP count | Native API (routing/restoration API) | Not verified | Derived | Derived | Not verified | Derived | Native API* (routing count) / External (final output) | Derived | Derived | Derived (Qiskit output) | Native API | Derived | Native API | Native API | Derived |
+| T-count | Native estimate | Not verified | Derived | Derived | Not verified | Native API | Derived* | Derived | Derived | Derived (Qiskit output) | Not verified | Native API | Native API | Native API | Derived |
+| T-depth | Native estimate | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified | Derived (dependency-aware; 10 tests passed) | Not verified | Not verified | Derived | Not verified | Native API | Derived (ASAP/ALAP layers) |
+| Clifford count | Native estimate | Not verified | Derived | Derived | Not verified | Native API (restricted classification) | Not verified | Not verified | Derived (partially validated) | Not verified | Not verified | Derived (restricted fixed-gate subset) | Derived (restricted classification) | Native API (conservative operation-level classification) | Derived (restricted fixed-gate subset) |
 | Estimated fidelity | Native estimate | Not verified | Not verified | Not verified | Not verified | Not verified | Native estimate* (mapping optimization only) | Not verified | Not verified | Not verified | Native estimate (calibration-dependent) | Not verified | Not verified | Not verified | Not verified |
+| Operation start times | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified | Native API | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified |
+| Estimated scheduled duration | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified | Native estimate | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified |
+| Explicit delay instruction count | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified | Derived | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified |
+| Per-qubit scheduled duration | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified | Native API | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified |
+| Per-qubit start and stop times | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified | Native API | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified |
+| Per-qubit busy time | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified | Derived | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified |
+| Per-qubit idle time | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified | Derived | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified |
+| Scheduling wall time | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified | Harness-measured | Not verified | Not verified | Not verified | Not verified | Not verified | Not verified |
 
 \* QASMTrans native C++ functionality is not exposed through the current Python binding. See the QASMTrans-specific section for limitations.
 
@@ -480,8 +489,410 @@ A failed conversion must be treated cautiously. It may indicate a non-Clifford o
 
 Barriers are directives and must not be counted as Clifford gates, even though conversion of a barrier operation succeeded in one test.
 
-Detailed findings: [Qiskit_Metrics.md](Qiskit_Metrics.md)
+### Stage Plugin Discovery
 
+The installed Qiskit build exposes the following stage plugins through
+`list_stage_plugins()`.
+
+| Stage | Available plugins |
+|---|---|
+| Init | default |
+| Layout | default, dense, sabre, trivial |
+| Routing | basic, default, lookahead, none, sabre |
+| Translation | default, synthesis, translator |
+| Optimization | default |
+| Scheduling | alap, asap, default |
+
+Unitary synthesis plugins discovered through
+`unitary_synthesis_plugin_names()`:
+
+- aqc
+- clifford
+- default
+- gridsynth
+- sk
+
+The unitary synthesis plugin discovery API is available from:
+
+`qiskit.transpiler.passes.synthesis`
+
+These results describe the installed plugin inventory, not a guarantee
+that every plugin supports every target basis or circuit.
+
+
+### 12.7 Scheduling and Delay-Padding Metrics
+
+This experiment investigated Qiskit's ASAP and ALAP scheduling analysis passes, scheduling property sets, operation start times, circuit-duration estimation, explicit delay insertion, and per-qubit timing APIs.
+
+The experiment used a three-qubit synthetic target with the following configuration:
+
+| Property | Value |
+|---|---:|
+| Number of qubits | 3 |
+| Target time resolution (`dt`) | 1 ns |
+| Single-qubit gate duration | 35 ns |
+| CX gate duration | 280 ns |
+| Single-qubit gate error | 0.001 |
+| CX gate error | 0.01 |
+| Delay instruction support | All three qubits |
+
+The target is synthetic and is used only for API discovery and scheduling experiments. Its durations and error values must not be interpreted as real hardware calibration data.
+
+#### 12.7.1 Scheduling Analysis Passes
+
+Qiskit exposes two scheduling analysis passes:
+
+| Pass | Classification | Description |
+|---|---|---|
+| `ASAPScheduleAnalysis` | Native API | Calculates operation start times as early as possible while satisfying scheduling dependencies and duration constraints. |
+| `ALAPScheduleAnalysis` | Native API | Calculates operation start times as late as possible while preserving the overall schedule duration and dependencies. |
+
+Both passes were successfully executed using:
+
+```python
+from qiskit.transpiler import PassManager
+from qiskit.transpiler.passes.scheduling import (
+    ASAPScheduleAnalysis,
+    ALAPScheduleAnalysis,
+)
+
+asap_pm = PassManager([
+    ASAPScheduleAnalysis(target=target)
+])
+
+alap_pm = PassManager([
+    ALAPScheduleAnalysis(target=target)
+])
+
+asap_scheduled = asap_pm.run(circuit.copy())
+alap_scheduled = alap_pm.run(circuit.copy())
+```
+
+These are analysis passes. They calculate scheduling information but do not insert explicit `Delay` instructions into the circuit.
+
+#### 12.7.2 Scheduling Property Set and NodeDurations
+
+Both scheduling passes populate the following property-set fields:
+
+| Property | Classification | Description |
+|---|---|---|
+| `original_qubit_indices` | Native API | Tracks original qubit indices. |
+| `num_input_qubits` | Native API | Records the number of input qubits. |
+| `time_unit` | Native API | Records the scheduling time unit. |
+| `node_start_time` | Native API | Stores operation-node scheduling information. |
+
+The following API was inspected:
+
+```python
+node_start_time = property_set["node_start_time"]
+```
+
+Its runtime type was:
+
+```python
+qiskit._accelerate.scheduling.NodeDurations
+```
+
+The inspected object exposes the following methods:
+
+| API | Classification | Description |
+|---|---|---|
+| `NodeDurations.keys()` | Native API | Returns the operation-node keys. |
+| `NodeDurations.values()` | Native API | Returns the associated values. |
+| `NodeDurations.items()` | Native API | Returns operation-node/value pairs. |
+| `NodeDurations.copy()` | Native API | Returns a copy of the mapping. |
+| `NodeDurations.clear()` | Native API | Clears the mapping. |
+| `NodeDurations.pop(node)` | Native API | Removes and returns the value associated with a node. |
+| `len(NodeDurations)` | Native API | Returns the number of mapping entries. |
+| Iteration and indexing | Native API | Supports iteration and indexed lookup. |
+
+The inspected object did not expose a `get()` method.
+
+**Important interpretation:** Although the `NodeDurations` class documentation describes a mapping between DAG operation nodes and durations, the values observed in `property_set["node_start_time"]` were operation start times in this experiment. This property must therefore be documented according to its observed scheduling-pass semantics.
+
+The mapping contained 13 entries for the 13 input operations. Its keys were `DAGOpNode` objects, and its values matched the operation start times returned by `QuantumCircuit.op_start_times`.
+
+These two interfaces expose the same underlying scheduling information and must not be counted as independent metrics.
+
+#### 12.7.3 Operation Start Times
+
+The following native API was successfully inspected:
+
+```python
+scheduled_circuit.op_start_times
+```
+
+**Classification: Native API**
+
+It returns operation start times in circuit instruction order.
+
+The API was confirmed on the circuits produced by both scheduling analysis passes and on the circuits after delay padding.
+
+The measured start times were:
+
+| Operation | Gate | Qubits | ASAP Start (dt) | ALAP Start (dt) |
+|---:|---|---|---:|---:|
+| 0 | H | Q0 | 0 | 0 |
+| 1 | X | Q1 | 0 | 0 |
+| 2 | CX | Q0, Q1 | 35 | 35 |
+| 3 | S | Q0 | 315 | 595 |
+| 4 | T | Q1 | 315 | 315 |
+| 5 | H | Q2 | 0 | 315 |
+| 6 | CX | Q1, Q2 | 350 | 350 |
+| 7 | CX | Q0, Q1 | 630 | 630 |
+| 8 | CX | Q1, Q0 | 910 | 910 |
+| 9 | CX | Q0, Q1 | 1190 | 1190 |
+| 10 | Z | Q1 | 1470 | 1715 |
+| 11 | TDG | Q2 | 630 | 1435 |
+| 12 | CX | Q2, Q0 | 1470 | 1470 |
+
+All values are in `dt`, where 1 dt = 1 ns.
+
+#### 12.7.4 Estimated Circuit Duration
+
+The following API was successfully validated:
+
+```python
+scheduled_circuit.estimate_duration(
+    target=target,
+    unit="s"
+)
+```
+
+**Classification: Native API**
+
+It estimates the circuit duration using the supplied target and requested time unit.
+
+| Metric | ASAP | ALAP |
+|---|---:|---:|
+| Estimated duration (seconds) | 1.75e-6 | 1.75e-6 |
+| Estimated duration (microseconds) | 1.75 | 1.75 |
+| Estimated duration (dt) | 1750 | 1750 |
+
+Both scheduling methods produced the same overall circuit duration of 1.75 microseconds.
+
+The deprecated `QuantumCircuit.duration` and `QuantumCircuit.unit` attributes were not used as metric sources.
+
+#### 12.7.5 Derived Per-Qubit Busy and Idle Time
+
+Per-qubit busy and idle times were calculated using operation start times and the corresponding instruction durations obtained from the target.
+
+The following definitions were used:
+
+- **First operation start:** Earliest start time of an operation involving the qubit.
+- **Last operation stop:** Latest completion time of an operation involving the qubit.
+- **Active span:** Last operation stop minus first operation start.
+- **Busy time:** Sum of durations of operations involving the qubit. A two-qubit operation contributes its duration to both participating qubits.
+- **Idle time:** Active span minus busy time.
+
+**Classification: Derived**
+
+Measured results:
+
+| Qubit | ASAP Active Span (dt) | ASAP Busy (dt) | ASAP Idle (dt) | ALAP Active Span (dt) | ALAP Busy (dt) | ALAP Idle (dt) |
+|---|---:|---:|---:|---:|---:|---:|
+| Q0 | 1750 | 1470 | 280 | 1750 | 1470 | 280 |
+| Q1 | 1505 | 1505 | 0 | 1750 | 1505 | 245 |
+| Q2 | 1750 | 630 | 1120 | 1435 | 630 | 805 |
+
+All values are in `dt`.
+
+These are framework-derived metrics, not direct outputs of the ASAP or ALAP analysis passes.
+
+Busy times must not be summed across qubits to calculate circuit duration because multi-qubit gate durations are counted for each participating qubit.
+
+#### 12.7.6 Delay-Padding Transformation
+
+Qiskit provides the following transformation pass:
+
+```python
+from qiskit.transpiler.passes.scheduling import PadDelay
+```
+
+**Classification: Native API**
+
+Constructor inspected:
+
+```python
+PadDelay(
+    fill_very_end=True,
+    target=target,
+    durations=None
+)
+```
+
+`PadDelay` inserts explicit `Delay` instructions into idle periods of an already scheduled circuit.
+
+The target must support the `delay` instruction on the qubits where padding is required. Delay support was added to the synthetic target for all three qubits in this experiment.
+
+The pass was executed using:
+
+```python
+asap_pm = PassManager([
+    ASAPScheduleAnalysis(target=target),
+    PadDelay(
+        fill_very_end=True,
+        target=target
+    )
+])
+
+alap_pm = PassManager([
+    ALAPScheduleAnalysis(target=target),
+    PadDelay(
+        fill_very_end=True,
+        target=target
+    )
+])
+
+asap_padded = asap_pm.run(circuit.copy())
+alap_padded = alap_pm.run(circuit.copy())
+```
+
+The `durations` argument is a legacy alternative to supplying a target. When both are supplied, the target takes precedence.
+
+The pass inserts delay instructions to represent idle intervals and can fill the final idle interval using `fill_very_end=True`.
+
+**Important implementation observation:** `PadDelay` copies and clears the existing `node_start_time` property mapping because the transformation creates a new DAG with different node identities. Therefore, the pre-padding node mapping must not be assumed to remain valid after padding.
+
+#### 12.7.7 Delay Instruction Metrics
+
+The following APIs were used to inspect the padded circuits:
+
+```python
+padded_circuit.count_ops()
+padded_circuit.data
+```
+
+**Classification: Native API**
+
+The delay instruction count was obtained from `count_ops()` using the `delay` operation name. Individual delay durations and qubit operands were inspected through circuit instructions.
+
+Measured results:
+
+| Metric | ASAP + PadDelay | ALAP + PadDelay |
+|---|---:|---:|
+| Original operation count | 13 | 13 |
+| Inserted delay instructions | 4 | 4 |
+| Final circuit size | 17 | 17 |
+| Final circuit depth | 9 | 9 |
+| Estimated duration | 1.75 µs | 1.75 µs |
+
+Inserted delay instructions:
+
+| Qubit | ASAP Delay (dt) | ALAP Delay (dt) |
+|---|---:|---:|
+| Q0 | 280 | 280 |
+| Q1 | 245 | 245 |
+| Q2 | 315 + 805 | 315 + 805 |
+
+The delays were inserted at different positions depending on the scheduling method.
+
+The delay count alone does not describe total idle time. The framework should record both the number of delay instructions and their durations.
+
+#### 12.7.8 Per-Qubit Timing APIs After Padding
+
+The following native `QuantumCircuit` methods were successfully validated on the padded scheduled circuits:
+
+| API | Classification | Description |
+|---|---|---|
+| `QuantumCircuit.qubit_duration(*qubits)` | Native API | Returns the scheduled duration associated with the selected qubits. |
+| `QuantumCircuit.qubit_start_time(*qubits)` | Native API | Returns the scheduled start time of the selected qubits. |
+| `QuantumCircuit.qubit_stop_time(*qubits)` | Native API | Returns the scheduled stop time of the selected qubits. |
+
+The inspected signatures were:
+
+```python
+qubit_duration(*qubits: Qubit | int)
+qubit_start_time(*qubits: Qubit | int)
+qubit_stop_time(*qubits: Qubit | int)
+```
+
+Measured results:
+
+**ASAP + PadDelay**
+
+| Qubit | `qubit_duration()` (dt) | `qubit_start_time()` (dt) | `qubit_stop_time()` (dt) |
+|---|---:|---:|---:|
+| Q0 | 1750 | 0 | 1750 |
+| Q1 | 1505 | 0 | 1505 |
+| Q2 | 1750 | 0 | 1750 |
+
+**ALAP + PadDelay**
+
+| Qubit | `qubit_duration()` (dt) | `qubit_start_time()` (dt) | `qubit_stop_time()` (dt) |
+|---|---:|---:|---:|
+| Q0 | 1750 | 0 | 1750 |
+| Q1 | 1750 | 0 | 1750 |
+| Q2 | 1435 | 315 | 1750 |
+
+These methods were not successfully usable after the analysis-only scheduling pass. They were validated after applying `PadDelay`, which produces an explicitly padded scheduled circuit.
+
+`qubit_duration()` represents the scheduled interval, including idle periods within that interval. It must not be interpreted as busy time.
+
+#### 12.7.9 Scheduling Wall-Time Measurement
+
+Scheduling and padding wall time was measured using Python's timing utilities.
+
+**Classification: Harness-measured**
+
+Example:
+
+```python
+import time
+
+start_time = time.perf_counter()
+
+scheduled_circuit = PassManager([
+    ASAPScheduleAnalysis(target=target),
+    PadDelay(fill_very_end=True, target=target)
+]).run(circuit.copy())
+
+elapsed_time = time.perf_counter() - start_time
+```
+
+The measured single-run results were:
+
+| Configuration | Wall Time (seconds) |
+|---|---:|
+| ASAP + PadDelay | 0.00275852 |
+| ALAP + PadDelay | 0.00229548 |
+
+These are individual execution measurements, not statistically reliable performance comparisons. Repeated runs with warm-up, consistent system conditions, and summary statistics are required before drawing performance conclusions.
+
+#### 12.7.10 Scheduling Metric Inventory
+
+| Metric | API / Calculation | Classification | Validation Status |
+|---|---|---|---|
+| ASAP scheduling | `ASAPScheduleAnalysis` | Native API | Confirmed |
+| ALAP scheduling | `ALAPScheduleAnalysis` | Native API | Confirmed |
+| Scheduling property set | `PassManager.property_set` | Native API | Confirmed |
+| Operation-node start-time mapping | `property_set["node_start_time"]` | Native API | Confirmed |
+| NodeDurations keys | `NodeDurations.keys()` | Native API | Confirmed |
+| NodeDurations values | `NodeDurations.values()` | Native API | Confirmed |
+| NodeDurations items | `NodeDurations.items()` | Native API | Confirmed |
+| Operation start times | `QuantumCircuit.op_start_times` | Native API | Confirmed |
+| Estimated circuit duration | `QuantumCircuit.estimate_duration()` | Native API | Confirmed |
+| Delay instruction count | `QuantumCircuit.count_ops()` | Native API | Confirmed |
+| Per-qubit duration | `QuantumCircuit.qubit_duration()` | Native API | Confirmed after padding |
+| Per-qubit start time | `QuantumCircuit.qubit_start_time()` | Native API | Confirmed after padding |
+| Per-qubit stop time | `QuantumCircuit.qubit_stop_time()` | Native API | Confirmed after padding |
+| Per-qubit busy time | Sum of target instruction durations | Derived | Confirmed |
+| Per-qubit active span | Last stop time minus first start time | Derived | Confirmed |
+| Per-qubit idle time | Active span minus busy time | Derived | Confirmed |
+| Delay duration | Inspect `Delay` instructions in `qc.data` | Native API / Derived | Confirmed |
+| Scheduling wall time | `time.perf_counter()` | Harness-measured | Confirmed |
+
+#### 12.7.11 Overall Assessment
+
+Qiskit provides native scheduling analysis through `ASAPScheduleAnalysis` and `ALAPScheduleAnalysis`. Both passes expose operation start-time information through the scheduling property set and `QuantumCircuit.op_start_times`.
+
+The `PadDelay` transformation converts idle periods into explicit delay instructions. Once padding is applied, the resulting circuit provides usable per-qubit timing APIs through `qubit_duration()`, `qubit_start_time()`, and `qubit_stop_time()`.
+
+The experiment confirmed that ASAP and ALAP can produce different operation placements while preserving the same overall circuit duration. Delay padding increases the circuit size and depth in the tested example but does not change its estimated makespan.
+
+The benchmarking framework can therefore collect native scheduling information, explicit delay counts and durations, and per-qubit timing metrics. Busy time and idle time should remain classified as derived metrics, while scheduling execution time should be recorded separately as a harness-measured metric.
+
+Detailed findings: [Qiskit_Metrics.md](Qiskit_Metrics.md)
 
 
 ## 13. Qiskit-ZX-Specific Metrics
