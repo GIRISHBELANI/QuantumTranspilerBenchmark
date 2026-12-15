@@ -44,7 +44,7 @@ The following matrix records findings from source-code inspection, API discovery
 
 
 | **Metric** | **QuTub** | **blind** | **BQSKit** | **Cirq** | **Classiq** | **PyZX** | **QASMTrans** | **qBraid** | **Qiskit** | **Qiskit-ZX** | **QMAP** | **Quartz** | **staq** | **TKET** | **Tweedledum** |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Qubit count | Native API | Native API | Native API | Native API | Native API | Native API | Native API* | Native API | Native API | Derived (Qiskit output) | Native API | Native API (PyDAG only) | Native API | Native API | Native API |
 | Classical bit count | Native API | Native API | Not supported (inspected QASM2 import path) | Not supported (no classical-bit register API) | Not verified | Native API | Derived* | Native API | Native API | Derived (Qiskit output) | Not verified | Not supported | Native API | Native API | Native API |
 | Total operation count | Derived | External (reconstructed Qiskit circuit) | Native API | Derived | Derived | Native API | Native API* | Derived | Native API | Derived (Qiskit output) | Native API | Native API | Derived | Native API | Native API (instruction count) |
